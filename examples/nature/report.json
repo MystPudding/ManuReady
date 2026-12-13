@@ -1,0 +1,271 @@
+{
+  "main": "main.tex",
+  "rules": {
+    "name": "Nature Medicine",
+    "required_files": [],
+    "required_sections": [],
+    "required_fields": [],
+    "unique_fields": [
+      "ID",
+      "id",
+      "编号"
+    ],
+    "private_fields": [],
+    "max_references": 0,
+    "max_file_mb": 0
+  },
+  "files": [
+    {
+      "file": "main.tex",
+      "bytes": 474,
+      "sha256": "b2d985d7b79810d574843a4ec8ac60683abaa42dae1c8e071cdd4614a5a238a5",
+      "blocks": 18,
+      "main": true
+    },
+    {
+      "file": "refs.bib",
+      "bytes": 179,
+      "sha256": "0ffc6fc791d98ab56d4eadd97090b631e6adc89ec8717d31dc656ee3306fd0fa",
+      "blocks": 8,
+      "main": false
+    },
+    {
+      "file": "supplement/Table S1.xlsx",
+      "bytes": 5021,
+      "sha256": "561c056c48c87d27592c75a68c5f161fc705251997ce5ca5389fc4965c211312",
+      "blocks": 5,
+      "main": false
+    },
+    {
+      "file": "supplement/appendix.docx",
+      "bytes": 36684,
+      "sha256": "a83b00724c6885c071112f83e0b8fb903946c4d097b1253b150e5fb50bc4cb42",
+      "blocks": 4,
+      "main": false
+    },
+    {
+      "file": "supplement/summary.pdf",
+      "bytes": 1407,
+      "sha256": "0debad70b55825c88bfcc80d8c421f15171ab3f1d947a00dca3398669398f70e",
+      "blocks": 1,
+      "main": false
+    }
+  ],
+  "issues": [
+    {
+      "level": "错误",
+      "code": "tex.dependency",
+      "file": "main.tex",
+      "location": "L7",
+      "message": "清单中未找到依赖 methods_extra"
+    },
+    {
+      "level": "提示",
+      "code": "sheet.null",
+      "file": "supplement/Table S1.xlsx",
+      "location": "Table S1 第2列",
+      "message": "空值，涉及行号（最多 8 个） 3, 4"
+    },
+    {
+      "level": "提示",
+      "code": "sheet.duplicate",
+      "file": "supplement/Table S1.xlsx",
+      "location": "Table S1 第1列",
+      "message": "重复，涉及行号（最多 8 个） 3, 4"
+    },
+    {
+      "level": "提示",
+      "code": "sheet.duplicate",
+      "file": "supplement/Table S1.xlsx",
+      "location": "Table S1 整行",
+      "message": "重复，涉及行号（最多 8 个） 3, 4"
+    },
+    {
+      "level": "提示",
+      "code": "figure.order",
+      "file": "main.tex",
+      "location": "L9",
+      "message": "图 2 首次引用顺序异常，上一个最大编号为 0"
+    },
+    {
+      "level": "提示",
+      "code": "figure.order",
+      "file": "main.tex",
+      "location": "L9",
+      "message": "图 1 首次引用顺序异常，上一个最大编号为 2"
+    },
+    {
+      "level": "提示",
+      "code": "figure.order",
+      "file": "main.tex",
+      "location": "L9",
+      "message": "表 S3 首次引用顺序异常，上一个最大编号为 1"
+    },
+    {
+      "level": "人工复核",
+      "code": "sheet.privacy",
+      "file": "supplement/Table S1.xlsx",
+      "location": "Table S1 第3列",
+      "message": "可能含个人标识，请核查脱敏"
+    },
+    {
+      "level": "人工复核",
+      "code": "tex.dependency",
+      "file": "main.tex",
+      "location": "L1",
+      "message": "请确认本地 TeX 环境可提供 article"
+    },
+    {
+      "level": "人工复核",
+      "code": "figure.missing",
+      "file": "main.tex",
+      "location": "L9",
+      "message": "未找到 表 S3 的题注或对应文件"
+    },
+    {
+      "level": "人工复核",
+      "code": "figure.repeat",
+      "file": "main.tex",
+      "location": "L10",
+      "message": "同一段落或行多次引用 图 1"
+    },
+    {
+      "level": "人工复核",
+      "code": "figure.uncited",
+      "file": "supplement/appendix.docx",
+      "location": "段块 3",
+      "message": "表 S2 未发现正文引用"
+    },
+    {
+      "level": "人工复核",
+      "code": "figure.duplicate",
+      "file": "supplement/appendix.docx",
+      "location": "段块 4",
+      "message": "表 S2 编号重复，首处见 supplement/appendix.docx 段块 3"
+    },
+    {
+      "level": "人工复核",
+      "code": "metric.conflict",
+      "file": "main.tex",
+      "location": "",
+      "message": "跨文件取值不同，请核实人群、终点与精度（每文件最多 4 个值） main.tex L4 样本量=120；supplement/Table S1.xlsx Table S1 第2行 样本量=119；supplement/Table S1.xlsx Table S1 第3行 样本量=40；supplement/appendix.docx 段块 2 样本量=120；supplement/summary.pdf 第1页 行1 样本量=120"
+    },
+    {
+      "level": "人工复核",
+      "code": "metric.conflict",
+      "file": "main.tex",
+      "location": "",
+      "message": "跨文件取值不同，请核实人群、终点与精度（每文件最多 4 个值） main.tex L4 病例数=48；supplement/Table S1.xlsx Table S1 第2行 病例数=47；supplement/Table S1.xlsx Table S1 第3行 病例数=10；supplement/appendix.docx 段块 2 病例数=48；supplement/summary.pdf 第1页 行1 病例数=48"
+    },
+    {
+      "level": "人工复核",
+      "code": "metric.conflict",
+      "file": "main.tex",
+      "location": "",
+      "message": "跨文件取值不同，请核实人群、终点与精度（每文件最多 4 个值） main.tex L4 HR=1.25；supplement/Table S1.xlsx Table S1 第2行 HR=1.24；supplement/Table S1.xlsx Table S1 第3行 HR=1.1；supplement/appendix.docx 段块 2 HR=1.25；supplement/summary.pdf 第1页 行1 HR=1.25"
+    },
+    {
+      "level": "人工复核",
+      "code": "metric.conflict",
+      "file": "main.tex",
+      "location": "",
+      "message": "跨文件取值不同，请核实人群、终点与精度（每文件最多 4 个值） main.tex L4 P=0.03；supplement/Table S1.xlsx Table S1 第2行 P=0.04；supplement/Table S1.xlsx Table S1 第3行 P=0.2；supplement/appendix.docx 段块 2 P=0.03；supplement/summary.pdf 第1页 行1 P=0.03"
+    },
+    {
+      "level": "人工复核",
+      "code": "ref.identity",
+      "file": "refs.bib",
+      "location": "L5",
+      "message": "与文献 alpha 的 DOI 或文本重复"
+    },
+    {
+      "level": "人工复核",
+      "code": "ref.missing",
+      "file": "main.tex",
+      "location": "L6",
+      "message": "引用 missing 未找到对应文献"
+    },
+    {
+      "level": "人工复核",
+      "code": "ref.uncited",
+      "file": "refs.bib",
+      "location": "L5",
+      "message": "文献 beta 未找到引用"
+    },
+    {
+      "level": "人工复核",
+      "code": "format.sections",
+      "file": "main.tex",
+      "location": "正文栏目",
+      "message": "正文栏目（Results · Discussion · Methods） · 未检出 Discussion"
+    }
+  ],
+  "changes": null,
+  "journal": {
+    "profile": {
+      "id": "nm-article",
+      "journal": "Nature Medicine",
+      "article": "Article · 原创研究",
+      "verified": "2026-12-12",
+      "sources": [
+        "https://www.nature.com/nm/content"
+      ],
+      "note": "引言不设标题。Results 与 Online Methods 分小节，Discussion 不分小节。正文不含摘要、方法、文献及图注。",
+      "abstract": 150,
+      "no_cite": true,
+      "text": 4000,
+      "scope": "exclude_methods",
+      "items": 6,
+      "refs": 60,
+      "sections": [
+        "Results",
+        "Discussion",
+        "Methods"
+      ]
+    },
+    "rows": [
+      {
+        "field": "abstract",
+        "label": "摘要",
+        "expected": "≤ 150 词",
+        "observed": "13",
+        "status": "未见异常"
+      },
+      {
+        "field": "text",
+        "label": "正文",
+        "expected": "≤ 4,000 词",
+        "observed": "18",
+        "status": "未见异常"
+      },
+      {
+        "field": "items",
+        "label": "主图表合计",
+        "expected": "≤ 6 项",
+        "observed": "2",
+        "status": "未见异常"
+      },
+      {
+        "field": "refs",
+        "label": "参考文献",
+        "expected": "建议 ≤ 60 条",
+        "observed": "2",
+        "status": "未见异常"
+      },
+      {
+        "field": "sections",
+        "label": "正文栏目",
+        "expected": "Results · Discussion · Methods",
+        "observed": "未检出 Discussion",
+        "status": "人工复核"
+      },
+      {
+        "field": "no_cite",
+        "label": "摘要引用",
+        "expected": "不引用文献",
+        "observed": "未见异常",
+        "status": "未见异常"
+      }
+    ]
+  }
+}

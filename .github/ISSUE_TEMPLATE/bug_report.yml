@@ -1,0 +1,71 @@
+name: Bug Report / 问题反馈
+description: Report a bug, parsing error, or inaccurate check finding. 报告程序异常、解析失败或误报/漏报。
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue! **Never attach real unpublished manuscripts, patient data, reviewer correspondence, or credentials.** Please reproduce the issue using synthetic data only.
+
+        感谢反馈问题！**切勿在议题中附带未发表的真实稿件、患者信息、审稿信件或凭据。** 请仅使用虚构材料复现。
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Entry Mode / 运行方式
+      options:
+        - Local Web UI (python -m manuready web)
+        - Command Line (python -m manuready check)
+        - Windows Desktop Build (ManuReady.exe)
+        - Journal Library / CLI (python -m manuready journals)
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment / 运行环境
+      description: OS, Python version, and ManuReady commit or release version. 请提供操作系统、Python 版本及项目版本。
+      placeholder: |
+        - OS: Windows 11 x64 / macOS 15 / Ubuntu 24.04
+        - Python: 3.12.x
+        - Version / Commit:
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem Description / 问题描述
+      description: Clearly describe what happened and which file format or journal profile was used. 简述现象及涉及的文件格式或期刊策略。
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal Synthetic Reproduction / 最小虚构复现步骤
+      description: Steps, command, or small synthetic snippet to reproduce the issue. 请提供命令或最小虚构文本/表格结构。
+      placeholder: |
+        1. Command or UI steps:
+        2. Synthetic input structure:
+        3. Observed output or error message:
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior / 预期行为
+      description: What you expected ManuReady to do. 你期望程序如何处理。
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy & Safety Checklist / 隐私与安全确认
+      options:
+        - label: I confirmed this report contains only synthetic data and no real manuscripts, patient identifiers, or credentials. 我确认本反馈仅包含虚构数据，不含真实稿件、患者标识或凭据。
+          required: true

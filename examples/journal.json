@@ -1,0 +1,10 @@
+{
+  "name": "模拟医学期刊",
+  "required_files": ["main.tex", "supplement/*.xlsx", "cover.docx"],
+  "required_sections": ["Abstract", "Methods", "Results", "Ethics"],
+  "required_fields": ["ID", "Group", "Age"],
+  "unique_fields": ["ID"],
+  "private_fields": ["Contact"],
+  "max_references": 1,
+  "max_file_mb": 10
+}

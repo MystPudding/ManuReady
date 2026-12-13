@@ -1,0 +1,44 @@
+name: Feature Request or Journal Policy / 功能建议或期刊规则补充
+description: Propose a new feature, UX improvement, or verified journal guideline profile. 提出功能建议、交互改进或新增官方期刊作者指南策略。
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Request Type / 建议类型
+      options:
+        - New Feature / 新功能
+        - Check Rule Improvement / 检查规则改进
+        - Journal Policy Addition or Update / 新增或更新期刊策略
+        - Toolbox Utility / 投稿工具箱改进
+        - Documentation / 文档完善
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case / 需求背景与科研场景
+      description: Describe the pre-submission workflow pain point this request addresses. 请描述希望解决的投稿前核查痛点。
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution / 期望实现方式
+      description: Describe the expected behavior, inputs, outputs, or constraints. 请简述你期望的功能或检查口径。
+    validations:
+      required: true
+
+  - type: textarea
+    id: journal_sources
+    attributes:
+      label: Official Journal Guideline Details (for journal policy requests) / 期刊官方依据（如申请新增期刊策略）
+      description: Provide official publisher URLs, article type, verification date, counting scope/exclusions, and mandatory vs advisory limits. Do not copy full guides or proprietary ranking tables. 请提供官方作者指南链接、稿型、核对日期、字数/图表统计口径及软硬限制；请勿粘贴受版权限制的完整指南或分区表。
+      placeholder: |
+        - Journal Name & ISSN:
+        - Article Type:
+        - Official URL:
+        - Verification Date:
+        - Scope / Exclusions & Limits:

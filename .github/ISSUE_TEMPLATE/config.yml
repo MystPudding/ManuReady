@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security Vulnerability / 安全漏洞报告
+    url: https://github.com/MystPudding/ManuReady/security/advisories/new
+    about: Report security or privacy issues privately. Never attach real manuscripts, credentials, or patient data. 请私密报告安全或隐私问题，切勿附带真实稿件、凭据或患者数据。
