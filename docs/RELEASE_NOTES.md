@@ -1,4 +1,4 @@
-# ManuReady v0.1.0 — First Public Open-Source Release (Draft)
+# ManuReady v0.1.0 — First Public Open-Source Release
 
 > Less formatting. More science.
 > Science is hard enough. Formatting shouldn't be.
@@ -38,7 +38,7 @@ ManuReady is an auxiliary pre-submission checker. Automated findings do not repl
 
 ---
 
-# ManuReady v0.1.0 — 首次公开发布说明（草稿）
+# ManuReady v0.1.0 — 首次公开发布说明
 
 > 少一点格式烦恼，多一点真正的科研。
 
