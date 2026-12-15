@@ -40,6 +40,7 @@ private/
 manuscripts/
 submissions/
 *.pdf
+!docs/示例-投稿预检报告.pdf
 *.doc*
 *.xls*
 *.tex

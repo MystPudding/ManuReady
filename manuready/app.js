@@ -24,15 +24,19 @@ function refresh(){
     el('names').append(row);
     if(/\.(docx|tex|pdf|txt|md)$/i.test(name)) main.add(new Option(name, name));
   }
-  if(files.has(selected)) main.value = selected;
+  if(files.has(selected) && main.dataset.pinned) main.value = selected;
   else {
+    delete main.dataset.pinned;
     const best = [...main.options].find(o=>/(^|\/)(main|manuscript|正文)\./i.test(o.value));
-    if(best) main.value = best.value;
+    const preferred = best || [...main.options].find(o=>/clean|清洁稿|无痕稿/i.test(o.value)) ||
+      [...main.options].find(o=>!/response|rebuttal|cover|title[ _-]*page|marked|tracked|supplement|回复|投稿信|标题页|标记稿|补充/i.test(o.value));
+    if(preferred) main.value = preferred.value;
   }
   if(!main.length) main.add(new Option('仅检查附件', ''));
   el('oldText').textContent = old.size ? old.size + ' 份旧版文件' : '可选，用于比较修订差异';
   el('ruleText').textContent = el('rule').files[0]?.name || '可选，与期刊策略一同检查';
 }
+el('main').onchange=()=>{el('main').dataset.pinned='true'};
 function append(incoming, target){
   statusText();
   const batch = new Map();
@@ -82,6 +86,7 @@ function releaseReport(){
     if(el(id).href)URL.revokeObjectURL(el(id).href);
     el(id).removeAttribute('href');
   }
+  resetStudio();
   frame.onload=null;frame.removeAttribute('srcdoc');el('last').hidden=true;
 }
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -109,7 +114,7 @@ async function check(demo){
       files: await encode(files), old: await encode(old), main:el('main').value,
       rules:await el('rule').files[0]?.text()
     };
-    Object.assign(payload,options,{profile:profile.value});
+    Object.assign(payload,options,{profile:profile.value,settings:activeSettings(),standard:el('standardPick').value});
     value=30;
     advance(value,'正在核对稿件与规则');
     timer=setInterval(()=>{
@@ -119,11 +124,12 @@ async function check(demo){
     const response = await fetch('/check',{method:'POST',body:JSON.stringify(payload),
       headers:headers()});
     if(!response.ok) throw new Error(await response.text());
-    const {result,html} = await response.json();
+    const {result,html,references} = await response.json();
     await wait(700);
     clearInterval(timer);
     advance(92,'正在整理检查报告');
     releaseReport();
+    attachStudio(result,references);
     link('html',html,'text/html;charset=utf-8');
     link('json',JSON.stringify(result,null,2),'application/json');
     el('severity').value=''; el('find').value='';
@@ -172,10 +178,15 @@ function filterResults(){
         (!level || level===group.dataset.level || issue.dataset.code.startsWith(level)));
       if(!issue.hidden) visible++;
     }
+    group.querySelector('summary b').textContent=visible;
     group.hidden=!visible && !!(level||query);
     if(level||query) group.open=true;
     count+=visible;
   }
+  doc.body.classList.toggle('filtering',!!(query||level));
+  const empty=doc.getElementById('noMatches');
+  if(empty)empty.hidden=count>0||!(query||level);
+  doc.documentElement.scrollTop=0;
   el('matches').textContent=count+' 项发现';
 }
 el('find').oninput=el('severity').onchange=filterResults;

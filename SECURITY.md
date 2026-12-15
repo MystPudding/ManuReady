@@ -1,5 +1,9 @@
 # Security and privacy · 安全与隐私
 
+用户主动抓取官网指南时会访问所选公开网址。经确认后，所选 DOI 将发送至 Crossref。项目快照和限额版本保存在本机未加密的 SQLite 数据库中，可能含修订原文。不能将脱敏副本视为完全匿名，请人工检查。
+
+The user can fetch selected public guidelines and send selected DOIs to Crossref. The unencrypted local SQLite database can contain revision excerpts. Always inspect review copies manually.
+
 Security fixes target the current main branch. Use an institution-approved device. Only open files from trusted sources. Document parsers run with the permissions of the current user. They do not provide malware isolation.
 
 安全修复面向当前主分支。请使用机构批准的设备，仅检查可信文件。文档解析器以当前用户权限运行，没有恶意文件隔离能力。

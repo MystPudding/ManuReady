@@ -4,9 +4,11 @@ import hashlib
 import json
 from pathlib import PurePosixPath as Path
 
-from . import checks
+from . import checks, workflow, standards, online
+from datetime import datetime
+from .guide import confirmed
 from .directory import directory_profile
-from .formatting import audit, PROFILES
+from .formatting import audit, paper_structure, PROFILES
 from .readers import BOOKS, PAPERS, extract
 
 DEFAULTS = dict(name='通用医学期刊', required_files=[], required_sections=[],
@@ -63,7 +65,7 @@ def differences(files, docs, previous, rules, add):
     return changes
 
 
-def run(files, main=None, previous=None, raw_rules=None, profile=None, *, target=None, limits=None):
+def run(files, main=None, previous=None, raw_rules=None, profile=None, *, target=None, limits=None, settings=None, guide=None, standard=None, references=None):
     if not files:
         raise ValueError('请先选择文件')
     if profile and profile not in PROFILES:
@@ -73,6 +75,11 @@ def run(files, main=None, previous=None, raw_rules=None, profile=None, *, target
     if limits and not target:
         raise ValueError('请先选择目录期刊')
     strategy = directory_profile(target, limits) if target else PROFILES.get(profile)
+    if guide is not None:
+        if strategy:
+            raise ValueError('自定指南与内置策略请任选一种')
+        strategy = confirmed(guide)
+    settings = workflow.validate(settings)
     rules = rules_from(raw_rules)
     if strategy and not raw_rules:
         rules['name'] = strategy['journal']
@@ -84,8 +91,7 @@ def run(files, main=None, previous=None, raw_rules=None, profile=None, *, target
     if main and main not in candidates:
         raise ValueError('正文应为清单中的 .tex、.docx、.pdf、.txt 或 .md 文件')
     if not main:
-        main = next((p for p in candidates if Path(p).stem.lower() in ('main', 'manuscript', '正文')),
-                    candidates[0] if candidates else '')
+        main = min(candidates, key=workflow.main_rank, default='')
         if len(candidates) > 1:
             add('main.auto', main, '', '已自动选择正文，请确认选择正确', '人工复核')
         if not main:
@@ -107,6 +113,11 @@ def run(files, main=None, previous=None, raw_rules=None, profile=None, *, target
     links = checks.dependencies(docs, files, main, add)
     body_files = set()
     lines = list(checks.in_order(docs, main, links, add, body_files))
+    # Keep reviewer correspondence and duplicate manuscript versions out of text comparisons.
+    companions = {name for name in files if name not in body_files and
+                  Path(name).suffix.lower() in PAPERS and
+                  any(workflow.matches(name, role) for role in ('cover', 'title', 'response', 'clean', 'marked'))}
+    lines = [row for row in lines if row[0] not in companions]
     items = checks.figures(lines, files, main, body_files, add)
     checks.metrics(lines, add)
     count = checks.references(lines, add)
@@ -120,9 +131,17 @@ def run(files, main=None, previous=None, raw_rules=None, profile=None, *, target
         if section.casefold() not in body:
             add('journal.section', main, '', f'正文未检出 {section}', '人工复核')
     review = None
+    manuscript = [row for row in lines if row[0] in body_files]
+    structure = paper_structure(manuscript, strategy or {})
+    overview = workflow.overview(manuscript, files, main, items, count, structure, settings, add)
+    overview['companions'] = sorted(companions)
+    checklist = standards.review(standard, manuscript)
+    if references is not None:
+        references.extend(online.bibliography(row for row in lines if row[0] in body_files or
+                                            row[0].lower().endswith(('.bib','.bbl'))))
     if strategy:
-        manuscript = [row for row in lines if row[0] in body_files]
-        review = audit(strategy, manuscript, files, main, items, count, add)
+        review = audit(strategy, manuscript, files, main, items, count, add, structure=structure)
     changes = None if previous is None else differences(files, docs, previous, rules, add)
     issues.sort(key=lambda item: ['错误', '提示', '人工复核'].index(item['level']))
-    return dict(main=main, rules=rules, files=inventory, issues=issues, changes=changes, journal=review)
+    return dict(main=main, rules=rules, files=inventory, issues=issues, changes=changes, journal=review, overview=overview,
+                checked_at=datetime.now().astimezone().isoformat(timespec='seconds'), standard=checklist)

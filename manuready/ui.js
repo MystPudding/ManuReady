@@ -49,7 +49,7 @@ document.querySelectorAll('button[data-mode]').forEach(b=>b.onclick=()=>appearan
 
 function go(id){
   statusText();
-  for(const [key,tab] of Object.entries({editor:'home',library:'libraryTab',toolbox:'toolTab',output:'last'})){
+  for(const [key,tab] of Object.entries({editor:'home',projects:'projectTab',guidePage:'guideTab',library:'libraryTab',toolbox:'toolTab',output:'last'})){
     el(key).hidden=key!==id;
     if(key===id)el(tab).setAttribute('aria-current','page');
     else el(tab).removeAttribute('aria-current');
@@ -71,6 +71,7 @@ for(const [key,title] of Object.entries(fields)){
   label.append(input);el('limitFields').append(label);
 }
 function directoryOptions(){
+  if(journal.value===':guide')return {guide:appliedGuide};
   if(!journal.value.startsWith('@'))return {};
   const limits={};
   for(const key of Object.keys(fields)){
@@ -88,6 +89,7 @@ function updateTypes(){
   }
   profile.replaceChildren();
   journal.dataset.previous=journal.value;
+  if(journal.value===':guide')return showGuide();
   const dir=journal.value.startsWith('@');
   profile.disabled=!journal.value||dir;
   if(profile.disabled)profile.add(new Option(dir?'目录预检 · 可自定上限':'不限稿型',''));
@@ -232,4 +234,5 @@ Promise.all(['/journals','/directory'].map(url=>fetch(url).then(r=>r.json()))).t
   if(!ranked)el('edition').textContent='内置稿型对应的期刊目录，不含分区。投稿前请核对最新作者指南。';
   el('libraryInfo').textContent=entries.length.toLocaleString()+(ranked?' 条 SCIE 记录 · ':' 本期刊 · ')+profiles.filter(p=>!p.level).length+' 项期刊专属规则 · '+profiles.filter(p=>p.level).length+' 项出版商稿型策略';
   switchMode('catalog');document.body.dataset.ready='true';
+  if(el('onlinePanel').open && typeof prepareSources==='function')prepareSources();
 }).catch(()=>statusText('本地期刊库加载失败，请重新打开应用'));

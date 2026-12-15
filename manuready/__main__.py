@@ -2,6 +2,7 @@ import argparse
 import json
 from pathlib import Path
 from .core import run
+from .workflow import ROLES, SECTIONS
 from .directory import INDEX
 from .journals import PROFILES, criteria
 from .readers import walk_files
@@ -23,6 +24,13 @@ def main():
     group = check.add_mutually_exclusive_group()
     group.add_argument('--profile', choices=PROFILES, help='期刊与稿型 ID')
     group.add_argument('--issn', help='使用 ISSN 选择目录预检')
+    group.add_argument('--guide', type=Path, help='导入已确认的指南 JSON')
+    check.add_argument('--standard', choices=['consort','strobe','prisma'])
+    check.add_argument('--pdf', action='store_true', help='同时导出 PDF 报告')
+    check.add_argument('--blind', action='store_true', help='核查正文匿名风险')
+    check.add_argument('--stage', choices=['initial', 'revision'], default='initial')
+    check.add_argument('--require', choices=ROLES, action='append', help='覆盖阶段默认材料，可重复指定')
+    check.add_argument('--declare', choices=SECTIONS, action='append', default=[])
     check.add_argument('--rules', type=Path)
     check.add_argument('--out', type=Path, default=Path('reports'))
     check.add_argument('--strict', action='store_true', help='有任何发现时退出码为 1')
@@ -50,7 +58,7 @@ def main():
         for path in args.paths + (args.previous or []):
             if Path(path).resolve() == args.out.resolve():
                 raise ValueError('报告目录必须与输入目录分开')
-        outputs = {(args.out / name).resolve() for name in ('report.json', 'report.html')}
+        outputs = {(args.out / name).resolve() for name in ('report.json', 'report.html', 'report.pdf')}
         files = walk_files(args.paths, outputs)
         previous = walk_files(args.previous, outputs) if args.previous else None
         target = None
@@ -60,10 +68,16 @@ def main():
                 parser.error('该 ISSN 未唯一匹配目录条目')
             target = matches[0]
         result = run(files, args.main, previous, args.rules.read_bytes() if args.rules else None,
-                     args.profile, target=target)
+                     args.profile, target=target, standard=args.standard,
+                     guide=json.loads(args.guide.read_bytes()) if args.guide else None,
+                     settings=dict(blind=args.blind, stage=args.stage, declarations=args.declare,
+                                   **({'required': args.require} if args.require else {})))
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out/'report.html').write_text(render(result), encoding='utf8')
         (args.out/'report.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf8')
+        if args.pdf:
+            from .pdf_report import pdf
+            (args.out/'report.pdf').write_bytes(pdf(result))
         for item in result['issues']:
             print(item['level'], item['file'], item['location'], item['message'])
         print(f"{len(files)} 个文件，{len(result['issues'])} 项发现。报告位于 {args.out.resolve()}")

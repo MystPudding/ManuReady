@@ -9,28 +9,37 @@
 <script src="/app.js" defer></script>
 <script src="/ui.js" defer></script>
 <script src="/tools.js" defer></script>
+<script src="/workspace.js" defer></script>
+<link rel="stylesheet" href="/studio.css">
+<script src="/studio.js" defer></script>
 <body>
 <aside id="rail">
 <div class="brand"><svg viewBox="0 0 40 40" width="37" height="37" fill="none"><defs><linearGradient id="brand" x2=".36" y2="1"><stop stop-color="#69beff"/><stop offset="1" stop-color="#1557f1"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#brand)"/><path d="M12 6h11l7 7v18a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3" fill="white"/><path d="M23 6v5q0 2 2 2h5" fill="#acd5ff"/><path d="m14 22 4 4 8-9" stroke="#2671f9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>ManuReady</div>
 <nav>
 <small>工作空间</small>
-<button id="home" aria-current="page"><i data-icon="file"></i>投稿检查</button>
+<button id="home" aria-current="page"><i data-icon="file"></i>投稿工作台</button>
 <button id="libraryTab"><i data-icon="books"></i>期刊库</button>
+<button id="guideTab"><i data-icon="text"></i>指南解析</button>
 <button id="toolTab"><i data-icon="grid"></i>工具箱</button>
+<button id="projectTab"><i data-icon="layers"></i>投稿项目</button>
 <button id="last" hidden><i data-icon="chart"></i>本次报告</button>
 </nav>
 <div id="railBottom">
 <details class="support"><summary>支持开发者</summary>
 <a href="https://www.patreon.com/cw/PuddingMyst" target="_blank" rel="noopener noreferrer">Support on Patreon</a>
 <a href="https://ifdian.net/a/MystPudding" target="_blank" rel="noopener noreferrer">在爱发电支持我</a></details>
-<div class="privacy"><i data-icon="lock"></i>仅在本机处理</div>
+<div class="privacy"><i data-icon="lock"></i>本地优先 · 0.2.0</div>
 <div class="theme" role="group" aria-label="显示主题"><button data-mode="light" title="浅色"><i data-icon="sun"></i>浅色</button><button data-mode="dark" title="深色"><i data-icon="moon"></i>深色</button><button data-mode="auto" title="跟随系统"><i data-icon="screen"></i>自动</button></div>
 </div>
 </aside>
 <div id="content">
 <main id="editor">
-<div class="top"><div><h1>投稿检查</h1><p>导入稿件，核对正文、图表、参考文献与投稿要求。</p></div>
+<div class="top"><div><h1>投稿工作台</h1><p>选择投稿阶段，核对稿件与期刊要求。</p></div>
 <button id="demo"><i data-icon="play"></i>试用示例稿件</button></div>
+<div class="flowbar">
+<div class="tabs" role="group" aria-label="投稿阶段"><button id="initial" aria-pressed="true">初次投稿</button><button id="revision" aria-pressed="false">返修投稿</button></div>
+<span id="scopeNote"></span><button id="configure"><i data-icon="sliders"></i>检查设置</button>
+</div>
 <div class="grid">
 <section class="panel">
 <div class="row"><h2>投稿文件</h2><button class="link" id="clear">清空</button></div>
@@ -66,15 +75,50 @@
 <div class="option"><i data-icon="sliders"></i><div><strong>自定义规则</strong><p id="ruleText">可选，与期刊策略一同检查</p></div><button data-input="rule">导入 JSON</button></div>
 <input type="file" hidden id="rule" accept=".json"></section>
 <section class="panel strategy"><div class="row"><h2>检查策略</h2><button class="link" id="browse">浏览期刊库 <i data-icon="arrow"></i></button></div>
-<label>目标期刊<select id="journal"><option value="">通用检查</option></select></label>
+<div class="journal-control"><button class="link" id="quickGuide" type="button">导入指南</button><label>目标期刊<select id="journal"><option value="">通用检查</option></select></label></div>
 <label>稿件类型<select id="profile" disabled><option value="">不限稿型</option></select></label>
 <div id="preview"></div>
 <div id="limits" hidden><details><summary>按指南填写上限（可选）</summary><div id="limitFields"></div><small>只对本次所选期刊生效，留空则不追加限制。</small></details></div>
+<label class="std">报告规范<select id="standardPick"><option value="">不附加规范清单</option><option value="consort">CONSORT 2025 · 随机试验</option><option value="strobe">STROBE · 观察性研究</option><option value="prisma">PRISMA 2020 · 系统综述</option></select></label>
 <button class="primary blue" id="start" disabled>开始检查 <i data-icon="arrow"></i></button>
 </section></div>
 <div class="row shortcutTitle"><h2>常用工具</h2><button class="link" id="allTools">全部工具 <i data-icon="arrow"></i></button></div>
 <div id="shortcuts"></div>
 </main>
+<main id="guidePage" hidden>
+<div class="top"><div><h1>指南解析</h1><p>仅导入目标稿型的要求。核对原文后，可将上限应用到本次检查。</p></div><button id="guideBack">返回检查</button></div>
+<details id="onlinePanel" class="panel"><summary>从期刊官网更新限额</summary>
+<p>仅在点击抓取时访问所选的公开链接。请核对适用稿型，确认后可保存为本地规则版本。</p>
+<div class="webpick"><select id="sourceProfile" aria-label="官网期刊与稿型"></select><select id="sourceUrl" aria-label="官方指南网址"></select><button id="fetchGuide"><i data-icon="link"></i>联网抓取</button></div>
+<p id="webStatus" role="status"></p><div id="ruleDiff"></div>
+<div class="webpick"><select id="ruleVersions" aria-label="本地指南版本"></select><button id="previousGuide">载入</button><button id="keepGuide">保存当前限额</button></div></details>
+<div class="guideGrid">
+<section class="panel">
+<div class="row"><h2>作者指南</h2><button class="link" id="sampleGuide">载入示例</button></div>
+<textarea id="guideText" aria-label="指南原文" maxlength="150000" placeholder="在这里粘贴中英文作者指南，或导入一份本地文件。&#10;&#10;例如 Abstract must not exceed 250 words."></textarea>
+<input id="guideFile" type="file" accept=".txt,.md,.docx,.pdf" hidden>
+<div class="row"><button id="chooseGuide"><i data-icon="folder"></i>选择文件</button><button id="parseGuide" class="blue">提取上限 <i data-icon="arrow"></i></button></div>
+<p id="guideSource">PDF、DOCX、TXT 或 MD · 最大 10 MiB</p>
+<div id="candidates" aria-live="polite"></div>
+<div class="guide-empty">
+<svg viewBox="0 0 88 68" aria-hidden="true" fill="none" stroke-linecap="round">
+<defs><linearGradient id="guideBlue" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#9cdcff"/><stop offset="1" stop-color="#287af8"/></linearGradient></defs>
+<rect x="12" y="12" width="45" height="48" rx="7" fill="url(#guideBlue)" transform="rotate(-9 34 36)"/>
+<rect x="22" y="5" width="41" height="49" rx="7" fill="#f9fcff" stroke="#a6caff"/>
+<path d="M31 16h14m-14 8h23M31 32h16M31 40h19" stroke="#9bbff8" stroke-width="3"/>
+<circle cx="57" cy="39" r="13" fill="#e8f6ff" stroke="#2887f7" stroke-width="4"/>
+<path d="m67 49 9 9" stroke="#2677ed" stroke-width="6"/>
+<path d="m52 39 3 3 6-7" stroke="#2781f4" stroke-width="2.8"/>
+</svg><p>提取后，可在这里核对原文与出处。</p></div>
+</section>
+<section class="panel">
+<div class="row"><h2>核对上限</h2><button class="link" id="loadGuide">载入已存指南</button></div>
+<input id="guideJSON" type="file" accept=".json" hidden>
+<label>期刊与稿型<input id="guideName" maxlength="120" placeholder="例如 期刊名 · Original Research"></label>
+<div id="guideFields"></div>
+<p>手动指南留空的项目不检查。正文按英文常规口径估算，不含摘要、文末声明与参考文献。官网限额覆盖对应稿型的同名规则，留空沿用内置要求。手动指南单独使用。</p>
+<div class="row"><button id="saveGuide">保存 JSON</button><button id="useGuide" class="blue">确认并应用 <i data-icon="check"></i></button></div>
+</section></div></main>
 <main id="library" hidden><div class="top"><div><h1>期刊库</h1><p id="libraryInfo">正在读取本地目录…</p></div><button id="toEditor">返回检查</button></div>
 <div class="tabs"><button id="catalogTab">全部期刊</button><button id="policiesTab">稿型策略</button></div>
 <div class="tools"><input type="search" id="search" placeholder="搜索刊名、ISSN、出版商或学科" aria-label="搜索期刊">
@@ -85,10 +129,24 @@
 <div id="comparison" hidden></div><div class="row"><span id="found"></span><button class="link" id="resetFilter">重置筛选</button></div>
 <div id="cards"></div><div id="pager"></div>
 <p class="foot" id="edition">SCIE 目录 2026-02-16 · JCR 2025 按任一学科匹配 · 中科院 2025 按大类筛选。分区来自<a href="https://github.com/LovenSar/CCF_RANK" target="_blank" rel="noreferrer">第三方快照 ↗</a>，空缺表示未匹配。投稿前请核实收录状态和最新作者指南。</p></main>
-<main id="toolbox" hidden><div class="top"><div><h1>投稿工具箱</h1><p>在本机整理投稿材料。离开应用前，请保存需要保留的内容。</p></div></div><div id="toolList"></div><section id="workbench" class="panel" hidden></section></main>
-<main id="output" hidden><div class="top"><h1>检查报告</h1><div class="actions"><button id="back">返回检查</button><a download="report.html" id="html">保存 HTML</a><a download="report.json" id="json">保存 JSON</a></div></div>
-<div class="tools results"><input type="search" id="find" placeholder="搜索发现、文件名或检查代码" aria-label="搜索检查发现"><select id="severity" aria-label="筛选发现"><option value="">全部发现</option><option>错误</option><option>提示</option><option>人工复核</option><option value="format.">期刊格式</option></select><span id="matches"></span></div>
+<main id="toolbox" hidden><div class="top"><div><h1>投稿工具箱</h1><p>在本机整理投稿材料。离开应用前，请保存需要保留的内容。</p></div></div><div class="panel redactEntry"><i data-icon="lock"></i><div><h2>匿名审稿副本</h2><p>去除 Word 作者属性，遮盖邮箱、ORCID 和自定词条。</p></div><button id="redactTool">制作副本</button></div>
+<div id="toolList"></div><section id="workbench" class="panel" hidden></section></main>
+<main id="projects" hidden><div class="top"><div><h1>投稿项目</h1><p>按项目查看历次检查。记录仅保存在此设备上。</p></div><button id="newRun">返回工作台</button></div>
+<div class="projectGrid"><section class="panel"><h2>我的项目</h2><div id="groups"></div></section><section class="panel" id="timeline"></section></div></main>
+<main id="output" hidden><div class="top"><h1>检查报告</h1><div class="actions"><button id="back">返回检查</button><button id="pdf" class="blue">导出 PDF</button><a download="report.html" id="html">保存 HTML</a><a download="report.json" id="json">保存 JSON</a></div></div>
+<div class="actions reviewbar"><button id="storeReport"><i data-icon="folder"></i>保存到项目</button><button id="reviewStandard" hidden>逐项复核</button><button id="verifyDoi">核对 DOI</button><span id="reportInfo"></span></div>
+<div class="tools results"><input type="search" id="find" placeholder="搜索发现、文件名或检查代码" aria-label="搜索检查发现"><select id="severity" aria-label="筛选发现"><option value="">全部发现</option><option>错误</option><option>提示</option><option>人工复核</option><option value="format.">期刊格式</option><option value="package.">投稿材料</option><option value="declaration.">声明</option><option value="blind.">匿名审稿</option><option value="ref.">参考文献</option><option value="figure.">图表与引用</option></select><span id="matches"></span></div>
 <iframe title="检查报告" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></main></div>
+<dialog id="config" aria-labelledby="configTitle">
+<div class="row"><h2 id="configTitle">检查设置</h2><button class="link" id="restoreSettings">恢复阶段默认值</button></div>
+<p>按期刊要求勾选。遗漏或仅有标题的项目将列入人工复核。</p>
+<h3>必交材料</h3><div id="required" class="choices"></div>
+<h3>必查声明</h3><div id="declarations" class="choices"></div>
+<label class="blindToggle"><i data-icon="lock"></i>匿名审稿检查<input id="blind" type="checkbox"></label>
+<p>查看正文身份线索与 Word、PDF 的部分文档属性。不会修改原稿或自动脱敏。</p>
+<div class="actions"><button id="cancelSettings">取消</button><button class="blue" id="applySettings">应用设置</button></div>
+</dialog>
+<dialog id="sheet" aria-labelledby="sheetTitle"><div class="row"><h2 id="sheetTitle"></h2><button class="link" id="dismiss">关闭</button></div><div id="sheetBody"></div><p id="sheetMsg" role="status"></p><div id="sheetActions" class="actions"></div></dialog>
 <dialog id="progress" aria-labelledby="stage"><div class="scan"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><rect x="24" y="13" width="52" height="70" rx="9" fill="currentColor" fill-opacity=".07"/><path d="M36 31h28M36 42h20M36 53h28M36 64h12" opacity=".5"/><path class="beam" d="M10 18h80" stroke-width="5"/></svg></div><h2 id="stage">正在准备稿件</h2><progress max="100" value="0"></progress><p id="pct" aria-live="polite"></p></dialog>
 <div role="alert" hidden id="alert"></div>
 </body></html>

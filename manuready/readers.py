@@ -144,7 +144,13 @@ def extract(name, data, rules, emit):
             for j, line in enumerate(text.splitlines(), 1):
                 yield f'第{i}页 行{j}', line
     elif ext in PAPERS | {'.bib', '.bbl', '.sty', '.cls'}:
+        first = True
         for i, line in enumerate(data.decode('utf-8-sig').splitlines(), 1):
+            if first and line.strip():
+                first = False
+                if ext == '.md' and (m := re.fullmatch(r'#\s+(.+?)\s*#*', line.strip())):
+                    if not re.match(r'(?i)(?:title|abstract|introduction|references|bibliography)\b|参考文献', m[1]):
+                        line = 'Title: ' + m[1]
             if ext in {'.tex', '.sty', '.cls'}:
                 line = re.split(r'(?<!\\)%', line)[0].replace(r'\%', '%')
             yield f'L{i}', line

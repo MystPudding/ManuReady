@@ -1,4 +1,18 @@
-# ManuReady v0.1.0 — First Public Open-Source Release
+# ManuReady Release Notes · 版本说明
+
+## v0.2.0 · 2026-12-15
+
+Choose an initial submission or revision, check required files and declarations, and review limits extracted from author guidelines. Work through reporting checklists, prepare a blinded copy, save local snapshots and export an A4 PDF. Review the copy manually before sharing.
+
+初投与返修可分别配置材料和声明要求。支持从指南提取限额、逐项核查报告规范、生成匿名副本、保存本地记录和导出 A4 PDF。分享匿名副本前请人工复核。
+
+Guideline downloads and Crossref lookups are optional. Only selected DOIs go to Crossref. Local records are unencrypted. The source distribution includes 128 journals and 256 article profiles.
+
+官网抓取和 DOI 查询均需主动发起。仅选中的 DOI 会发送到 Crossref。本地记录未加密。源码版包含 128 本期刊和 256 项稿型策略。
+
+[English](../README.md) · [简体中文](../README.zh-CN.md) · [Sample PDF / 示例报告](示例-投稿预检报告.pdf)
+
+## v0.1.0 — First Public Open-Source Release
 
 > Less formatting. More science.
 > Science is hard enough. Formatting shouldn't be.
@@ -38,7 +52,7 @@ ManuReady is an auxiliary pre-submission checker. Automated findings do not repl
 
 ---
 
-# ManuReady v0.1.0 — 首次公开发布说明
+## v0.1.0 — 首次公开发布说明
 
 > 少一点格式烦恼，多一点真正的科研。
 

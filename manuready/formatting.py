@@ -20,9 +20,11 @@ ALIASES = {
 HEADINGS = {'Introduction', 'Background', 'Methods', 'Results', 'Discussion', 'Conclusions',
             'References', 'Bibliography', 'Figure legends', 'Funding', 'Acknowledgements',
             'Declarations', 'Author contributions', 'Competing interests', 'Data availability',
-            'Methods and analysis', 'Ethics and dissemination', STRENGTHS}
+            'Methods and analysis', 'Ethics and dissemination', STRENGTHS,
+            'Ethics approval', 'Ethics statement', 'Informed consent', 'Conflicts of interest'}
 BACK = {'References', 'Bibliography', 'Figure legends', 'Funding', 'Acknowledgements',
-        'Declarations', 'Author contributions', 'Competing interests', 'Data availability'}
+        'Declarations', 'Author contributions', 'Competing interests', 'Data availability',
+        'Ethics approval', 'Ethics statement', 'Informed consent', 'Conflicts of interest'}
 
 
 def pattern(name):
@@ -107,6 +109,9 @@ def text_size(lines, scope, ended):
     content = []
     for line in lines:
         tag = next((h for h in HEADINGS if heading(h, line)), None)
+        if tag in BACK and scope != 'brief':
+            skip = True
+            continue
         if tag and ':' not in line and '：' not in line:
             skip = (tag == 'Methods' and scope in ('exclude_methods', 'brief')) or (
                 tag in BACK and scope != 'brief')
@@ -116,13 +121,16 @@ def text_size(lines, scope, ended):
     return words(' '.join(content))
 
 
-def audit(key, lines, files, main, items, refs, add):
-    p = key if isinstance(key, dict) else PROFILES[key]
-    original = '\n'.join(s for _, _, s in lines)
-    clean = normalize(original)
-    if p['id'] == 'nature-article':
+def paper_structure(lines, p):
+    clean = normalize('\n'.join(s for _, _, s in lines))
+    if p.get('id') == 'nature-article':
         clean = [re.sub(r'(?i)^summary(?=\s*[:：]|$)', 'Abstract', line) for line in clean]
-    title, keywords, abstract, body, ended = split_paper(clean, p)
+    return clean, split_paper(clean, p)
+
+
+def audit(key, lines, files, main, items, refs, add, *, structure=None):
+    p = key if isinstance(key, dict) else PROFILES[key]
+    clean, (title, keywords, abstract, body, ended) = structure or paper_structure(lines, p)
     body_text = '\n'.join(body)
     kw_count = len([x for x in re.split('[,;，；]', keywords) if x.strip()]) if keywords else None
     # Only use the article body after the abstract for ordinary word limits.

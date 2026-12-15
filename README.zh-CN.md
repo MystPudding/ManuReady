@@ -16,7 +16,7 @@
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-2563EB?style=flat-square)](LICENSE)
 [![Python 3.11 | 3.12](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?style=flat-square&logo=python&logoColor=white)](#安装与快速开始)
-[![Processing: 100% Local](https://img.shields.io/badge/%E6%9C%AC%E5%9C%B0%E5%A4%84%E7%90%86-100%25%20%E7%A6%BB%E7%BA%BF%E5%BC%95%E6%93%8E-188867?style=flat-square)](#隐私与本地数据处理)
+[![Local by default](https://img.shields.io/badge/Processing-Local%20by%20default-188867?style=flat-square)](#隐私与本地数据处理)
 
 [![Support on Patreon](https://img.shields.io/badge/Patreon-Support%20My%20Work-FF424D?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/cw/PuddingMyst)
 [![Support on Afdian](https://img.shields.io/badge/%E7%88%B1%E5%8F%91%E7%94%B5-%E6%94%AF%E6%8C%81%E6%88%91%E7%9A%84%E5%88%9B%E4%BD%9C-946CE6?style=for-the-badge)](https://ifdian.net/a/MystPudding)
@@ -29,12 +29,18 @@
 
 ---
 
+## v0.2.0 新功能
+
+[进阶功能与隐私说明](docs/0.2.0-进阶功能.md) · [使用说明与界面示例](docs/0.2.0-使用说明.md) · 按下方步骤构建后，Windows 程序位于 `dist/ManuReady.exe`。
+
+新增初投与返修流程、指南限额提取、材料与声明核对、可选匿名检查和报告概览。官网指南抓取与 Crossref DOI 核对需主动发起。
+
 ## 项目简介
 
 **ManuReady** 是由 **PuddingMyst** 开发的开源本地医学论文投稿预检工具。Windows 桌面版（`pywebview` + Microsoft Edge WebView2）、命令行（CLI）与本地中文网页共用同一套 Python 检查引擎。
 
 - **无需账号、API 密钥或外部模型**。
-- **完全在本机运行**：安装依赖后即可断网完成全部检查与报告导出。
+- **本地优先**。常规检查与 PDF、HTML、JSON 导出均可离线使用。
 - **不绑定固定模板**：直接导入现有稿件目录或单个附件即可开始核对。
 
 ## 解决的实际问题
@@ -90,11 +96,11 @@
   <tr>
     <td width="50%">
       <img src="docs/images/report.png" alt="离线检查报告界面" />
-      <p align="center"><sub><b>检查报告</b> — 按错误、提示、人工复核分组，支持搜索筛选与 HTML/JSON 导出</sub></p>
+      <p align="center"><sub><b>检查报告</b> — 按错误、提示、人工复核分组，支持搜索筛选与 PDF/HTML/JSON 导出</sub></p>
     </td>
     <td width="50%">
       <img src="docs/images/tools.png" alt="本地投稿工具箱" />
-      <p align="center"><sub><b>投稿工具箱</b> — 六项本机离线辅助工具，辅助整理投稿材料</sub></p>
+      <p align="center"><sub><b>投稿工具箱</b> — 匿名副本与六项本机辅助工具，辅助整理投稿材料</sub></p>
     </td>
   </tr>
 </table>
@@ -142,7 +148,7 @@ $test = Start-Process .\dist\ManuReady.exe -ArgumentList '--self-test' -WindowSt
 $test.ExitCode
 ```
 
-返回 `0` 表示自测通过（自动验证内嵌窗口、期刊目录与稿型策略、进度完成及报告导出链接）。桌面版关闭窗口即停止临时回环服务，仅在 `%LOCALAPPDATA%\ManuReady\` 保存外观主题偏好及故障日志（`startup.log` / `self-test.log`）。源码构建成品未签名，公开分发可执行文件前请单独核实所打包依赖的再分发条件。
+返回 `0` 表示自测通过（自动验证内嵌窗口、期刊目录与稿型策略、进度完成及报告导出链接）。桌面版关闭窗口即停止临时回环服务，在 `%LOCALAPPDATA%\ManuReady\0.2.0\` 保存可选项目、规则版本、外观主题偏好及故障日志（`startup.log` / `self-test.log`）。源码构建成品未签名，公开分发可执行文件前请单独核实所打包依赖的再分发条件。
 
 ## 使用示例
 
@@ -198,7 +204,7 @@ python -m manuready check "examples/current/supplement/Table S1.xlsx" --out repo
 ### 运行测试
 
 ```bash
-# 单元测试与期刊策略测试（共 30 项）
+# 单元测试与期刊策略测试（共 51 项）
 python -m unittest -v
 
 # 可选：本地网页端到端烟雾测试（需 Playwright 与 Chromium）
@@ -240,9 +246,9 @@ ManuReady/
 ## 隐私与本地数据处理
 
 - **仅监听本机回环**：本地服务只绑定 `127.0.0.1`，校验 `Host` 头与每次启动随机生成的 `X-ManuReady` 请求令牌，并设置严格的 `Content-Security-Policy`（`default-src 'none'`）。请勿部署到共享主机或对外转发端口。
-- **零遥测、零外部运行时请求**：检查过程不向任何远程接口发送稿件或统计数据；官网作者指南和开发者赞助链接仅在用户主动点击时通过浏览器打开。
+- **默认离线**。官网更新由用户点击触发。核对 DOI 时仅向 Crossref 查询选中的 DOI。主动保存的报告和规则版本进入本机未加密的 projects.sqlite3。
 - **静态安全检查**：不编译 TeX、不计算 Excel 公式、不运行宏，也不改写输入文件。
-- **妥善保管报告**：导出的 HTML/JSON 报告和终端日志可能包含文件名、列名、统计片段和修订原文，请按原稿保密等级保管。
+- **妥善保管报告**：导出的 PDF/HTML/JSON 报告和终端日志可能包含文件名、列名、统计片段和修订原文，请按原稿保密等级保管。
 - **无恶意文件隔离**：文档解析器以当前用户权限运行，请使用机构批准的设备且仅处理可信文件。详见 [SECURITY.md](SECURITY.md)。
 
 ## 项目发展路线图

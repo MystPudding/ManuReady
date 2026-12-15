@@ -256,6 +256,8 @@ def references(lines, add):
         lines_by_file[name].append((loc, line))
     entries, citations, identities = {}, {}, {}
     sections = set()
+    numbering = {}
+    first_style = {}
 
     def define(key, name, loc, body):
         if key in entries:
@@ -284,7 +286,7 @@ def references(lines, add):
             for m in re.finditer(r'(?ims)^\s*@(?!comment|string|preamble)\w+\s*[{(]\s*([^,]+),(.*?)(?=^\s*@|\Z)', body):
                 define(m[1].strip(), name, 'L'+str(body.count('\n', 0, m.start())+1), m[2])
             continue
-        if re.fullmatch(r'(?:references|bibliography|参考文献)\s*[:：]?', line, re.I):
+        if re.fullmatch(r'(?:#{1,6}\s*)?(?:references|bibliography|参考文献)\s*[:：]?', line, re.I):
             sections.add(name)
             continue
         entry = re.match(r'\\bibitem(?:\[[^\]]*\])?\{([^}]+)\}(.*)', line)
@@ -295,6 +297,14 @@ def references(lines, add):
             sections.add(name)
         if name in sections:
             if m := re.match(r'(?:\[(\d+)\]|(\d+)[.)、])\s*(.*)', line):
+                prefix = line[:m.start(3)].strip()
+                style = '[]' if m[1] else prefix[-1]
+                num = int(m[1] or m[2])
+                if first_style.setdefault(name, style) != style:
+                    add('ref.style', name, loc, '文献列表编号样式与首条不同，请统一括号或标点', REVIEW)
+                if name in numbering and num != numbering[name] + 1 and num != numbering[name]:
+                    add('ref.sequence', name, loc, f'文献列表编号从 {numbering[name]} 跳至 {num}', REVIEW)
+                numbering[name] = num
                 define(m[1] or m[2], name, loc, m[3])
             continue
         for keys in re.findall(r'\\(?:[a-zA-Z]*cite[a-zA-Z]*)\*?(?:\[[^\]]*\])*\{([^}]+)\}', line):

@@ -14,7 +14,7 @@ English | [简体中文](README.zh-CN.md)
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-2563EB?style=flat-square)](LICENSE)
 [![Python 3.11 | 3.12](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?style=flat-square&logo=python&logoColor=white)](#installation--quick-start)
-[![Processing: 100% Local](https://img.shields.io/badge/Processing-100%25%20Local-188867?style=flat-square)](#privacy--local-data-handling)
+[![Local by default](https://img.shields.io/badge/Processing-Local%20by%20default-188867?style=flat-square)](#privacy--local-data-handling)
 
 [![Support on Patreon](https://img.shields.io/badge/Patreon-Support%20My%20Work-FF424D?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/cw/PuddingMyst)
 [![Support on Afdian](https://img.shields.io/badge/Afdian-Support%20My%20Work-946CE6?style=for-the-badge)](https://ifdian.net/a/MystPudding)
@@ -27,12 +27,16 @@ English | [简体中文](README.zh-CN.md)
 
 ---
 
+## What’s new in v0.2.0
+
+Build the Windows executable from source using the steps below. See [advanced features and privacy](docs/0.2.0-进阶功能.md) for DOI queries, official guideline updates, review copies, reporting checklists and local snapshots. This build includes initial and revision presets, reviewable guideline limits, file and declaration checks, optional anonymization alerts and a report overview. See the [illustrated guide in Chinese](docs/0.2.0-使用说明.md).
+
 ## Overview
 
 **ManuReady** is an open-source, local-first manuscript pre-submission checker built for medical research teams by **PuddingMyst**. It shares a single Python checking engine across the command line (CLI), a local web workspace, and a native Windows desktop host (`pywebview` + Microsoft Edge WebView2).
 
 - **Zero accounts, zero API keys, zero external AI models.**
-- **100% local execution** once Python dependencies are installed.
+- **Local by default.** Offline checks and PDF, HTML and JSON exports work without an internet connection.
 - Works with unstructured manuscript folders — no proprietary template required.
 
 > Note: The web and desktop UI labels are currently in Simplified Chinese, while the checking engine, journal rules, and CLI support both English and Chinese manuscripts.
@@ -94,7 +98,7 @@ All screenshots below use the repository's synthetic example fixtures (`examples
     </td>
     <td width="50%">
       <img src="docs/images/tools.png" alt="Local Submission Toolbox" />
-      <p align="center"><sub><b>Submission Toolbox</b> — six offline utilities for pre-submission preparation</sub></p>
+      <p align="center"><sub><b>Submission Toolbox</b> — anonymized copies and six offline utilities for pre-submission preparation</sub></p>
     </td>
   </tr>
 </table>
@@ -142,7 +146,7 @@ $test = Start-Process .\dist\ManuReady.exe -ArgumentList '--self-test' -WindowSt
 $test.ExitCode
 ```
 
-An exit code of `0` confirms the packaged executable passed its embedded window, journal catalog, progress completion, and report export self-test. Startup or self-test logs are written locally under `%LOCALAPPDATA%\ManuReady\`. Built binaries are unsigned and intended for local use; verify redistribution terms of bundled dependencies before redistributing standalone executables.
+An exit code of `0` confirms the packaged executable passed its embedded window, journal catalog, progress completion, and report export self-test. Startup or self-test logs are written locally under `%LOCALAPPDATA%\ManuReady\0.2.0\`. Built binaries are unsigned and intended for local use; verify redistribution terms of bundled dependencies before redistributing standalone executables.
 
 ## Usage Examples
 
@@ -198,7 +202,7 @@ Copy and customize [examples/journal.json](examples/journal.json). Only overridd
 ### Running Tests
 
 ```bash
-# Core unit & journal policy tests (30 tests)
+# Core unit & journal policy tests (51 tests)
 python -m unittest -v
 
 # Optional: end-to-end local web UI smoke test (requires Playwright + Chromium)
@@ -240,7 +244,7 @@ ManuReady/
 ## Privacy & Local Data Handling
 
 - **Loopback-only binding**: The web server binds strictly to `127.0.0.1`, validates the `Host` header, requires a per-session random `X-ManuReady` token on `POST` requests, and sets a strict `Content-Security-Policy` (`default-src 'none'`).
-- **Zero telemetry or external runtime calls**: Neither the CLI nor the web/desktop UI sends manuscript content to external servers. External links (official journal guidelines and optional developer support links) open only when explicitly clicked by the user.
+- **Optional network access.** The user may request a supported public guideline or send selected DOI strings to Crossref. Saved reports and guide versions are stored in an unencrypted per-user SQLite database on this device.
 - **Safe static inspection**: ManuReady never compiles TeX, evaluates Excel formulas, or runs macros, and never modifies input files.
 - **Keep reports confidential**: Exported HTML/JSON reports and terminal logs can contain file names, table headers, numerical excerpts, and revision snippets. Store and share them at the same confidentiality level as your manuscript.
 - **No malware sandboxing**: Document parsers run with current user privileges. Use an institution-approved device and only inspect trusted files. See [SECURITY.md](SECURITY.md) for full details.
